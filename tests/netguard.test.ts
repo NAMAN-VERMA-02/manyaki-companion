@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { providerFor } from '../electron/eyes'
 import { blockedInPrivateMode } from '../electron/netguard'
+import { DEFAULT_SETTINGS } from '../shared/types'
 
 describe('private mode network guard', () => {
   it('blocks the Gemini host over https and wss, including subdomains', () => {
@@ -21,6 +23,18 @@ describe('private mode network guard', () => {
   it('is not fooled by lookalike hosts or junk input', () => {
     expect(blockedInPrivateMode(true, 'https://generativelanguage.googleapis.com.evil.example/')).toBe(false) // a different host, not Gemini
     expect(blockedInPrivateMode(true, 'not a url')).toBe(false)
+  })
+})
+
+describe('browser helper planner', () => {
+  it('never gets the Gemini key in private mode', () => {
+    for (const eyesPlanner of ['auto', 'gemini'] as const)
+      expect(providerFor({ ...DEFAULT_SETTINGS, brainMode: 'private', eyesPlanner }, 'key')).toEqual({ provider: 'auto' })
+  })
+
+  it('keeps the planner you chose otherwise', () => {
+    expect(providerFor({ ...DEFAULT_SETTINGS, eyesPlanner: 'gemini' }, 'key')).toEqual({ provider: 'gemini', geminiKey: 'key' })
+    expect(providerFor({ ...DEFAULT_SETTINGS, brainMode: 'private', eyesPlanner: 'rules' }, 'key')).toEqual({ provider: 'rules' })
   })
 })
 

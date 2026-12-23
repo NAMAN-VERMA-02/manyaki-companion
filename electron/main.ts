@@ -383,7 +383,7 @@ function applySettings(patch: Partial<Settings>): Settings {
   if ('privacyShield' in patch) desk.setShield(next.privacyShield)
   if ('screenSense' in patch && !next.screenSense) { desk.clearGlance(); overlay?.webContents.send('glance', null) }
   if ('eyesEnabled' in patch) void syncEyes()
-  else if ('eyesPlanner' in patch) setEyesProvider(next, store.getApiKey())
+  else if ('eyesPlanner' in patch || 'brainMode' in patch) setEyesProvider(next, store.getApiKey())
   if ('launchAtLogin' in patch && app.isPackaged) app.setLoginItemSettings({ openAtLogin: next.launchAtLogin })
   send('settings', next)
   buildTray()

@@ -15,6 +15,9 @@ let server: EyesServer | null = null
 let state: EyesInfo = { running: false, port: EYES_PORT, pairing: '', planner: 'rules', connected: false, error: '' }
 
 export function providerFor(s: Settings, geminiKey: string): ProviderConfig {
+  // Private mode: this planner calls Gemini from the main process, where netguard's session hook can't see it,
+  // so it never gets the key. Auto without a key means Ollama on this PC, else the rules.
+  if (s.brainMode === 'private' && (s.eyesPlanner === 'auto' || s.eyesPlanner === 'gemini')) return { provider: 'auto' }
   switch (s.eyesPlanner) {
     case 'ollama': return { provider: 'ollama' }
     case 'gemini': return { provider: 'gemini', geminiKey }
