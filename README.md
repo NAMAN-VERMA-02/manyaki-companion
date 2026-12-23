@@ -229,3 +229,7 @@ Measured on this laptop (Intel UHD iGPU, 8 threads):
 - **Primary display only.**
 - **Gemini free tier.** Limits apply. When Live is rate-limited she switches to the fallback path for a while.
 - **Fullscreen apps.** She hides during fullscreen games and videos (detected by the window covering the whole display).
+
+## License
+
+The code is MIT, see [LICENSE](LICENSE). The avatar `assets/models/Manyaki.vrm` is not covered by it and keeps the terms stored inside the file: credit is required and only people with separate permission may use her as their avatar.
