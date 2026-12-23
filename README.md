@@ -27,8 +27,11 @@ On first launch the Settings window opens:
 
 | Do this | She… |
 |---|---|
-| Talk (hands-free or `Ctrl+Alt+Space`) | answers out loud, with lip-sync and expressions. Interrupt her any time by speaking or clicking her |
+| Talk (hands-free or `Ctrl+Alt+Space`) | answers out loud, with lip-sync and expressions. Interrupt her by speaking or clicking her (while the Windows voice is talking, only a click or typing works: the mic would hear her) |
 | Double-click her | opens a chat box |
+| Click the 🎤 beside her | mutes or unmutes her mic |
+| Ask about a concept ("array kya hai?") | puts on her glasses, picks up her stick and teaches on her blackboard: animated arrays, variables, lists, trees and code, plus quizzes you click and a box for questions |
+| Ask about a site or app, or open an article | teaches it live on the screen: circles what she talks about, clicks through, types examples into fields (never submits), and scrolls and explains to the end. Say or type "stop" or "ruk jao" to end it |
 | Pat her head | gets a headpat: closes her eyes, blushes, ♥ |
 | Poke her body | giggles and hops. Poke too much and she pouts 💢 |
 | Drag her | dangles from your cursor. Throw her and she falls, bounces and lands |
@@ -74,7 +77,7 @@ Privacy protections, in every mode:
 - **Personal details masked.** Before anything goes to Gemini, emails, phone numbers, Aadhaar/PAN, card numbers, keys and passwords, and your user-folder paths are replaced with placeholders. Less chat history is sent on the cloud path than locally.
 - **Prompt-injection guards:**
   - Window titles, file and folder names, remembered facts and tool results are wrapped and sanitised as *data*.
-  - She opens things only right after **you** asked, never because of an event or something on screen, and at most a few times a minute.
+  - She opens things only while doing something **you** asked for (up to 3 minutes after you ask, 8 at most for a long job), never because of an event or something on screen, and at most a few times a minute.
   - "Facts" that are really instructions are never saved.
   - Offline, actions come only from fixed rules applied to your own words.
 - **Screenshots only on request.** One screenshot is taken only when you ask, is never saved, and is never taken in Private mode.
@@ -182,6 +185,13 @@ Kept in `%APPDATA%\manyaki-companion\manyaki.json`:
 
 You can view, export or wipe all of it in Settings.
 
+**What private mode enforces, and what it doesn't (checked by `tests/netguard.test.ts`).**
+
+- Closing the Gemini connection is done in the UI. While Private mode is on, the main process also refuses every new request or WebSocket from her windows to `generativelanguage.googleapis.com`. A connection that was already open when you switched is closed by the UI only.
+- The browser helper's planner runs outside her windows, so that guard can't see it. In Private mode it isn't given your Gemini key: it plans with Ollama if you have it, else with simple rules.
+- The page's Content-Security-Policy limits where it can connect at all. A test pins that list, so a new host can't be added without someone deciding whether it can receive user data.
+- **Not verified:** the offline model downloads (Hugging Face, one time) happen in a background process that this guard cannot see, and I have not measured whether anything else leaves the PC in Private mode. Websites she opens for you go through your default browser, so they are outside her control.
+
 ### Privacy
 
 - Audio only leaves your PC after the on-device voice detector hears speech.
@@ -203,12 +213,12 @@ npm run dist                        # Windows installer in release/
 Measured on this laptop (Intel UHD iGPU, 8 threads):
 
 - **Window size:** a transparent always-on-top window on Windows costs CPU per frame and per pixel. So she lives in a small window that follows her, not a full-screen overlay.
-- **Frame rate follows activity:**
-  - 60 fps walking or being dragged
-  - 30 fps talking
-  - 12 fps idle
-  - 10 fps sitting
-  - 6 fps asleep
+- **Frame rate follows activity** (battery saver in brackets):
+  - 60 fps walking or being dragged (60)
+  - 60 fps talking (30), 30 while teaching
+  - 30 fps idle (12)
+  - 30 fps sitting (10)
+  - 15 fps asleep (6)
 - **Measured idle cost:**
   - Rendering: roughly 4% of one core per fps.
   - Hands-free mic: about 30% of one core more.
