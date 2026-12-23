@@ -762,20 +762,19 @@ export class Companion implements ToolHost {
         this.speakLocal(line)
       }
       const r = await this.text.reply(this.instruction(), this.memory.turns, { text: msg, audio: input.audio }, { onSay: say, stale: () => this.lastUserInputAt !== asked, lookFirst: tour })
+        .finally(() => { this.textBusy-- })
       const heard = input.text ?? r.heard
       if (heard && !input.event) {
         this.memory.turns = mem.addTurn(this.memory.turns, { role: 'user', text: heard, at: Date.now() - 1 })
         this.userTurnsSinceDistill++
         if (!input.text) void this.perceiveUser(heard, input.audio, false) // typed text was read in sendTyped
       }
-      this.textBusy--
       if (r.text) say(r.text)
       else if (!this.audio.speaking) this.stage.body.setConv('none')
       this.saveMemory()
       if (this.userTurnsSinceDistill >= 8) void this.distill()
       void this.local.drained(60000).then(() => this.continueLesson())
     } catch (err) {
-      this.textBusy--
       this.endLesson()
       this.bridge.log('warn', `text brain: ${(err as Error).message}`)
       this.sayOffline('offline-reply')
